@@ -1,8 +1,12 @@
-const CACHE_NAME = 'mi-bolsillo-v1';
+const CACHE_NAME = 'mi-bolsillo-v2';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './tailwind.js',
+  './fonts/inter.css',
+  './fonts/inter-latin.woff2',
+  './fonts/inter-latin-ext.woff2'
 ];
 
 self.addEventListener('install', (event) => {
