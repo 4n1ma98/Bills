@@ -259,7 +259,8 @@
             background-color: rgba(18, 7, 25, 0.72);
         }
         html[data-palette="F"][data-theme="dark"] #appSidebarBackdrop,
-        html[data-palette="F"][data-theme="dark"] #confirmModal {
+        html[data-palette="F"][data-theme="dark"] #confirmModal,
+        html[data-palette="F"][data-theme="dark"] #formModal {
             background-color: rgba(14, 5, 20, 0.8);
         }
         html[data-palette="F"][data-theme="dark"] #undoToast > div,
@@ -342,7 +343,8 @@
             border-color: #fbcfe8;
         }
         html[data-palette="F"][data-theme="light"] #appSidebarBackdrop,
-        html[data-palette="F"][data-theme="light"] #confirmModal {
+        html[data-palette="F"][data-theme="light"] #confirmModal,
+        html[data-palette="F"][data-theme="light"] #formModal {
             background-color: rgba(59, 18, 69, 0.45);
         }
         html[data-palette="F"][data-theme="light"] #undoToast > div,
@@ -507,8 +509,8 @@
                     </svg>
                 </button>
 
-                <div class="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center shadow-lg shrink-0 overflow-hidden">
-                    <img src="./icons/icon-192.png" alt="Bolsillo" class="w-full h-full object-contain p-1">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden">
+                    <img src="./icons/icon-192.png" alt="Bolsillo" class="w-full h-full object-contain">
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
@@ -1136,7 +1138,7 @@
             </div>
         </section>
 
-        <!-- 6. APARTADO DE PLANTILLA DE GASTOS FIJOS MENSUALES -->
+        <!-- 6. APARTADO DE PLANTILLA DE GASTOS FIJOS -->
         <section id="fixedExpensesSection" class="mb-4 theme-card bg-slate-800/75 border border-slate-700/70 rounded-3xl overflow-hidden shadow-md">
             <div class="px-3.5 py-3 flex items-center justify-between gap-2">
                 <button type="button" onclick="window.toggleFixedExpensesPanel()" class="flex items-center gap-2 text-left min-w-0 flex-1">
@@ -1144,8 +1146,8 @@
                         <span>📌</span>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <h2 class="text-xs sm:text-sm font-bold theme-text-main leading-snug">Gastos Fijos Mensuales</h2>
-                        <p id="fixedSummarySubtitle" class="text-[11px] theme-text-muted leading-snug">0 fijos ($ 0/mes)</p>
+                        <h2 class="text-xs sm:text-sm font-bold theme-text-main leading-snug">Gastos Fijos</h2>
+                        <p id="fixedSummarySubtitle" class="text-[11px] theme-text-muted leading-snug">$ 0/mes</p>
                     </div>
                 </button>
 
@@ -1153,7 +1155,7 @@
                     <button type="button" onclick="window.applyFixedExpensesToCurrentMonth()"
                         class="py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition"
                         title="Insertar todos los gastos fijos en el mes activo">
-                        <span>⚡ Insertar al mes</span>
+                        <span>⚡ Insertar</span>
                     </button>
                     <button type="button" onclick="window.toggleFixedExpensesPanel()" aria-label="Abrir plantilla de gastos fijos" class="p-1 theme-text-muted">
                         <svg id="fixedPanelChevron" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1318,166 +1320,6 @@
             </div>
         </section>
 
-        <!-- 7. FORMULARIO PARA REGISTRAR O EDITAR MOVIMIENTO (Tarjeta Desplegable) -->
-        <section id="formSection" class="theme-card bg-slate-800/75 border border-slate-700/70 rounded-3xl overflow-hidden shadow-lg mb-5 transition-all">
-            <div class="px-3.5 py-3 flex items-center justify-between gap-2">
-                <button type="button" onclick="window.toggleFormPanel()" class="flex items-center gap-2.5 text-left min-w-0 flex-1 hover:opacity-95 active:opacity-90 transition">
-                    <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <h2 id="formTitle" class="text-xs sm:text-sm font-bold theme-text-main flex items-center gap-2 leading-snug">
-                            <span>Nuevo Registro</span>
-                        </h2>
-                        <p id="formSubtitle" class="text-[11px] theme-text-muted leading-snug">Registrar gasto (-) o ingreso (+) en COP</p>
-                    </div>
-                </button>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="cancelEditBtn" onclick="event.stopPropagation(); window.cancelEditMode();"
-                        class="hidden text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-xl">
-                        Cancelar edición
-                    </button>
-                    <button type="button" onclick="window.toggleFormPanel()" aria-label="Abrir o cerrar formulario de registro" class="p-1 theme-text-muted">
-                        <svg id="formPanelChevron" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <div id="formPanelBody" class="hidden border-t border-slate-700/60 p-4">
-                <form id="transactionForm" class="space-y-3.5" autocomplete="off">
-                    <!-- Toggle: - Gasto vs + Ingreso -->
-                    <div class="grid grid-cols-2 gap-2 p-1 theme-subcard bg-slate-900 rounded-2xl border border-slate-800">
-                        <button type="button" id="btnTypeExpense" onclick="window.setTransactionType('EXPENSE')" 
-                            class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-rose-600 text-white shadow-md shadow-rose-600/25">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
-                            </svg>
-                            <span>Gasto</span>
-                        </button>
-
-                        <button type="button" id="btnTypeIncome" onclick="window.setTransactionType('INCOME')" 
-                            class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all theme-text-muted hover:opacity-90">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                            </svg>
-                            <span>Ingreso</span>
-                        </button>
-                    </div>
-
-                    <!-- Valor en COP con Calculadora Integrada -->
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label for="amountInput" class="block text-xs font-medium theme-text-muted">Valor en Pesos (COP)</label>
-                            <!-- Vista previa en vivo del resultado cuando se escribe una operación -->
-                            <span id="calcLivePreview" class="hidden text-xs font-extrabold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                                = $ 0
-                            </span>
-                        </div>
-                        <div class="relative flex items-center">
-                            <span id="signIndicator" class="absolute left-3.5 font-extrabold text-lg text-rose-400 select-none pointer-events-none">-$</span>
-                            <input type="text" id="amountInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required
-                                placeholder="Ej: 50.000 o 25.000+12.000"
-                                class="w-full pl-11 pr-10 py-3 theme-input bg-slate-900/90 border border-slate-700 rounded-2xl theme-text-main font-bold text-lg placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
-                            <button type="button" id="clearAmountBtn" onclick="window.clearAmount()" class="hidden absolute right-3 theme-text-muted hover:opacity-80 p-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Opción de Ahorro / Retiro vinculado a Bolsillo -->
-                    <div id="pocketLinkBox" class="theme-subcard bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3 space-y-2.5">
-                        <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <input type="checkbox" id="txIsPocketCheck" onchange="window.handleHomePocketCheckChange()"
-                                    class="w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0">
-                                <span id="txPocketCheckLabel" class="text-xs font-bold theme-text-main leading-tight">🐷 ¿Es un ahorro para un bolsillo?</span>
-                            </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-                                Bolsillos
-                            </span>
-                        </label>
-
-                        <div id="txPocketSelectWrapper" class="hidden pt-1 border-t border-slate-700/60 space-y-2">
-                            <div id="txPocketDropdownGroup" class="space-y-1.5">
-                                <label for="txPocketSelect" class="block text-[11px] font-medium theme-text-muted">Selecciona el bolsillo:</label>
-                                <select id="txPocketSelect" onchange="window.handleHomePocketSelectChange()"
-                                    class="w-full px-3 py-2 theme-input bg-slate-950 border border-emerald-500/40 rounded-xl text-xs font-bold theme-text-main focus:outline-none focus:border-emerald-500">
-                                </select>
-                                <p id="txPocketEffectHint" class="text-[11px] text-emerald-300 leading-snug">
-                                    Se descontará del Saldo Total (-) y sumará al bolsillo (+).
-                                </p>
-                            </div>
-
-                            <div id="txNoPocketsPrompt" class="hidden flex items-center justify-between gap-2 bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5">
-                                <span class="text-[11px] text-amber-300 font-medium">Aún no tienes bolsillos creados.</span>
-                                <button type="button" onclick="window.quickCreateFirstPocketFromHome()"
-                                    class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] shrink-0 transition">
-                                    + Crear bolsillo
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Selector de BOTONES DE CATEGORÍA -->
-                    <div id="categorySectionWrapper">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-xs font-medium theme-text-muted">Categoría del registro</label>
-                            <span id="selectedCategoryLabel" class="text-[11px] font-bold text-indigo-400">🍔 Comida</span>
-                        </div>
-                        <div id="categoryChipsContainer" class="flex gap-1.5 overflow-x-auto pb-1.5 no-scrollbar">
-                            <!-- Se renderiza dinámicamente según Gasto (-) o Ingreso (+) -->
-                        </div>
-                    </div>
-
-                    <!-- Campo de Descripción Libre (Se oculta automáticamente cuando se elige un bolsillo) -->
-                    <div id="descSectionWrapper">
-                        <label for="descInput" class="block text-xs font-medium theme-text-muted mb-1">Descripción (escribe libremente)</label>
-                        <input type="text" id="descInput" required maxlength="60"
-                            placeholder="Ej: Almuerzo ejecutivo, Pago de quincena, Taxi..."
-                            class="w-full px-3.5 py-2.5 theme-input bg-slate-900/90 border border-slate-700 rounded-2xl theme-text-main text-sm placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                    </div>
-
-                    <!-- Fecha y Botón Guardar -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <div>
-                            <label for="dateDisplayInput" class="block text-xs font-medium theme-text-muted mb-1">Fecha (Día/Mes/Año)</label>
-                            <div class="relative flex items-center">
-                                <input type="text" id="dateDisplayInput" inputmode="numeric" maxlength="10" required
-                                    placeholder="DD/MM/AAAA"
-                                    class="w-full pl-3.5 pr-11 py-2.5 theme-input bg-slate-900/90 border border-slate-700 rounded-2xl theme-text-main text-sm font-semibold focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                                <!-- Botón de calendario con selector nativo sincronizado -->
-                                <div class="absolute right-2 flex items-center justify-center w-8 h-8 rounded-xl hover:bg-slate-700/30 theme-text-muted cursor-pointer">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                    </svg>
-                                    <input type="date" id="dateInput" tabindex="-1" aria-label="Seleccionar fecha en calendario"
-                                        onclick="if(this.showPicker){try{this.showPicker();}catch(e){}}"
-                                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-end">
-                            <button type="submit" id="submitBtn"
-                                class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                                <span id="submitBtnText">Guardar Movimiento</span>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </section>
-
         <!-- 8. TARJETA DE RESUMEN POR CATEGORÍAS (Desplegable) -->
         <section id="categorySummarySection" class="hidden mb-5 theme-card bg-slate-800/75 border border-slate-700/70 rounded-3xl overflow-hidden shadow-md transition-all">
             <div class="px-3.5 py-3 flex items-center justify-between gap-2">
@@ -1599,6 +1441,176 @@
             </p>
         </div>
 
+    </div>
+
+    <!-- Botón Flotante Fijo (+ Nuevo Registro) en la parte inferior derecha -->
+    <button type="button" id="homeNewTxFab" onclick="window.openFormModal(true)" aria-label="Nuevo Registro" title="Nuevo Registro"
+        class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white shadow-xl shadow-indigo-600/40 flex items-center justify-center transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+    </button>
+
+    <!-- 7. MODAL PARA REGISTRAR O EDITAR MOVIMIENTO -->
+    <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div id="formModalBackdrop" onclick="window.closeFormModal()" class="fixed inset-0"></div>
+        <section id="formSection" class="relative z-10 theme-card bg-slate-800 border border-slate-700/80 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl animate-item my-auto max-h-[90vh] flex flex-col transition-all">
+            <div class="px-4 py-3.5 flex items-center justify-between gap-2 border-b border-slate-700/60 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h2 id="formTitle" class="text-xs sm:text-sm font-bold theme-text-main flex items-center gap-2 leading-snug">
+                            <span>Nuevo Registro</span>
+                        </h2>
+                        <p id="formSubtitle" class="text-[11px] theme-text-muted leading-snug">Registrar gasto (-) o ingreso (+) en COP</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="cancelEditBtn" onclick="window.cancelEditMode(); window.closeFormModal();"
+                        class="hidden text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-xl">
+                        Cancelar edición
+                    </button>
+                    <button type="button" id="closeFormModalBtn" onclick="window.closeFormModal()" aria-label="Cerrar modal de registro"
+                        class="w-8 h-8 rounded-xl theme-subcard bg-slate-900/80 border border-slate-700/70 flex items-center justify-center theme-text-muted hover:opacity-80 active:scale-90 transition">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <div id="formPanelBody" class="p-4 overflow-y-auto">
+                <form id="transactionForm" class="space-y-3.5" autocomplete="off">
+                    <!-- Toggle: - Gasto vs + Ingreso -->
+                    <div class="grid grid-cols-2 gap-2 p-1 theme-subcard bg-slate-900 rounded-2xl border border-slate-800">
+                        <button type="button" id="btnTypeExpense" onclick="window.setTransactionType('EXPENSE')" 
+                            class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-rose-600 text-white shadow-md shadow-rose-600/25">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+                            </svg>
+                            <span>Gasto</span>
+                        </button>
+
+                        <button type="button" id="btnTypeIncome" onclick="window.setTransactionType('INCOME')" 
+                            class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all theme-text-muted hover:opacity-90">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>Ingreso</span>
+                        </button>
+                    </div>
+
+                    <!-- Valor en COP con Calculadora Integrada -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="amountInput" class="block text-xs font-medium theme-text-muted">Valor en Pesos (COP)</label>
+                            <!-- Vista previa en vivo del resultado cuando se escribe una operación -->
+                            <span id="calcLivePreview" class="hidden text-xs font-extrabold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                = $ 0
+                            </span>
+                        </div>
+                        <div class="relative flex items-center">
+                            <span id="signIndicator" class="absolute left-3.5 font-extrabold text-lg text-rose-400 select-none pointer-events-none">-$</span>
+                            <input type="text" id="amountInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required
+                                placeholder="Ej: 50.000, 2,5 o 25.000+12.000"
+                                class="w-full pl-11 pr-10 py-3 theme-input bg-slate-900/90 border border-slate-700 rounded-2xl theme-text-main font-bold text-lg placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                            <button type="button" id="clearAmountBtn" onclick="window.clearAmount()" class="hidden absolute right-3 theme-text-muted hover:opacity-80 p-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Opción de Ahorro / Retiro vinculado a Bolsillo -->
+                    <div id="pocketLinkBox" class="theme-subcard bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3 space-y-2.5">
+                        <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <input type="checkbox" id="txIsPocketCheck" onchange="window.handleHomePocketCheckChange()"
+                                    class="w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0">
+                                <span id="txPocketCheckLabel" class="text-xs font-bold theme-text-main leading-tight">🐷 ¿Es un ahorro para un bolsillo?</span>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                                Bolsillos
+                            </span>
+                        </label>
+
+                        <div id="txPocketSelectWrapper" class="hidden pt-1 border-t border-slate-700/60 space-y-2">
+                            <div id="txPocketDropdownGroup" class="space-y-1.5">
+                                <label for="txPocketSelect" class="block text-[11px] font-medium theme-text-muted">Selecciona el bolsillo:</label>
+                                <select id="txPocketSelect" onchange="window.handleHomePocketSelectChange()"
+                                    class="w-full px-3 py-2 theme-input bg-slate-950 border border-emerald-500/40 rounded-xl text-xs font-bold theme-text-main focus:outline-none focus:border-emerald-500">
+                                </select>
+                                <p id="txPocketEffectHint" class="text-[11px] text-emerald-300 leading-snug">
+                                    Se descontará del Saldo Total (-) y sumará al bolsillo (+).
+                                </p>
+                            </div>
+
+                            <div id="txNoPocketsPrompt" class="hidden flex items-center justify-between gap-2 bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5">
+                                <span class="text-[11px] text-amber-300 font-medium">Aún no tienes bolsillos creados.</span>
+                                <button type="button" onclick="window.quickCreateFirstPocketFromHome()"
+                                    class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] shrink-0 transition">
+                                    + Crear bolsillo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selector de BOTONES DE CATEGORÍA -->
+                    <div id="categorySectionWrapper">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-medium theme-text-muted">Categoría del registro</label>
+                            <span id="selectedCategoryLabel" class="text-[11px] font-bold text-indigo-400">🍔 Comida</span>
+                        </div>
+                        <div id="categoryChipsContainer" class="flex gap-1.5 overflow-x-auto pb-1.5 no-scrollbar">
+                            <!-- Se renderiza dinámicamente según Gasto (-) o Ingreso (+) -->
+                        </div>
+                    </div>
+
+                    <!-- Campo de Descripción Libre (Se oculta automáticamente cuando se elige un bolsillo) -->
+                    <div id="descSectionWrapper">
+                        <label for="descInput" class="block text-xs font-medium theme-text-muted mb-1">Descripción (escribe libremente)</label>
+                        <input type="text" id="descInput" required maxlength="60"
+                            placeholder="Ej: Almuerzo ejecutivo, Pago de quincena, Taxi..."
+                            class="w-full px-3.5 py-2.5 theme-input bg-slate-900/90 border border-slate-700 rounded-2xl theme-text-main text-sm placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Fecha y Botón Guardar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label for="dateDisplayInput" class="block text-xs font-medium theme-text-muted mb-1">Fecha (Día/Mes/Año)</label>
+                            <div class="relative flex items-center">
+                                <input type="text" id="dateDisplayInput" inputmode="numeric" maxlength="10" required
+                                    placeholder="DD/MM/AAAA"
+                                    class="w-full pl-3.5 pr-11 py-2.5 theme-input bg-slate-900/90 border border-slate-700 rounded-2xl theme-text-main text-sm font-semibold focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                                <!-- Botón de calendario con selector nativo sincronizado -->
+                                <div class="absolute right-2 flex items-center justify-center w-8 h-8 rounded-xl hover:bg-slate-700/30 theme-text-muted cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <input type="date" id="dateInput" tabindex="-1" aria-label="Seleccionar fecha en calendario"
+                                        onclick="if(this.showPicker){try{this.showPicker();}catch(e){}}"
+                                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-end">
+                            <button type="submit" id="submitBtn"
+                                class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span id="submitBtnText">Guardar Movimiento</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
     </div>
 
     <!-- Modal de Confirmación para Reiniciar Mes / Borrar Todo -->
@@ -3183,7 +3195,6 @@
             JSON: { bodyId: 'jsonManagerBody', chevronId: 'jsonPanelChevron' },
             FIXED: { bodyId: 'fixedExpensesBody', chevronId: 'fixedPanelChevron' },
             CLASSIFICATIONS: { bodyId: 'classificationsManagerBody', chevronId: 'categoriesPanelChevron' },
-            HOME_FORM: { bodyId: 'formPanelBody', chevronId: 'formPanelChevron', subtitleId: 'formSubtitle' },
             CATEGORY_SUMMARY: { bodyId: 'categorySummaryBody', chevronId: 'categorySummaryChevron' },
             POCKET_ADMIN: { bodyId: 'pocketAdminBody', chevronId: 'pocketAdminChevron' },
             POCKET_FORM: { bodyId: 'pocketFormBody', chevronId: 'pocketFormChevron', subtitleId: 'pocketFormSubtitle' }
@@ -3921,7 +3932,7 @@
             const subtitleEl = document.getElementById('fixedSummarySubtitle');
 
             const totalFixedCOP = fixedExpenses.reduce((acc, item) => acc + Math.abs(Number(item.amount || 0)), 0);
-            subtitleEl.textContent = `${fixedExpenses.length} fijos (${copFormatter.format(totalFixedCOP)}/mes)`;
+            subtitleEl.textContent = `${copFormatter.format(totalFixedCOP)}/mes`;
 
             if (fixedExpenses.length === 0) {
                 listEl.innerHTML = `
@@ -4994,15 +5005,50 @@
             }
         });
 
-        window.toggleFormPanel = function(forceOpen = null) {
-            toggleExclusiveAccordion('HOME_FORM', forceOpen);
+        window.openFormModal = function(resetToNew = false) {
+            if (resetToNew && editingId) {
+                window.cancelEditMode();
+            }
+            const modal = document.getElementById('formModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         };
+
+        window.closeFormModal = function() {
+            const modal = document.getElementById('formModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (editingId) {
+                window.cancelEditMode();
+            }
+        };
+
+        window.toggleFormPanel = function(forceOpen = null) {
+            const modal = document.getElementById('formModal');
+            if (!modal) return;
+            const shouldOpen = typeof forceOpen === 'boolean'
+                ? forceOpen
+                : modal.classList.contains('hidden');
+            if (shouldOpen) window.openFormModal(false);
+            else window.closeFormModal();
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('formModal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    window.closeFormModal();
+                }
+            }
+        });
 
         window.startEditTransaction = function(id) {
             const item = transactions.find(t => t.id === id);
             if (!item) return;
 
-            window.toggleFormPanel(true);
+            window.openFormModal(false);
 
             editingId = item.id;
             window.setTransactionType(item.amount >= 0 ? 'INCOME' : 'EXPENSE');
@@ -5033,8 +5079,6 @@
             submitBtnText.textContent = 'Actualizar Movimiento';
             submitBtn.className = 'w-full py-3 px-4 bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg shadow-amber-600/30 flex items-center justify-center gap-2 transition-all';
             formSection.classList.add('ring-2', 'ring-amber-500/60');
-
-            formSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
 
         window.cancelEditMode = function() {
@@ -5187,6 +5231,7 @@
 
             if (isEditing) {
                 window.cancelEditMode();
+                window.closeFormModal();
                 showToast('Movimiento actualizado y guardado');
             } else {
                 amountInput.value = '';
@@ -5200,6 +5245,7 @@
                     updateHomePocketCheckUI();
                     syncSignIndicatorPrefix('');
                 }
+                window.closeFormModal();
                 if (finalPocketId) {
                     showToast(signedValue < 0
                         ? `🐷 Guardado en ${finalPocketName} (+)`
@@ -6190,6 +6236,7 @@
         };
 
         window.quickCreateFirstPocketFromHome = function() {
+            window.closeFormModal();
             window.switchAppView('POCKETS');
             window.togglePocketAdminPanel(true);
             const nameInput = document.getElementById('pocketNameInput');
@@ -6204,14 +6251,14 @@
             const navPockets = document.getElementById('navTabPockets');
             const headerBadge = document.getElementById('headerActiveViewBadge');
 
-            const homeOnlyIds = ['jsonManagerSection', 'balanceCard', 'fixedExpensesSection', 'classificationsSection', 'formSection'];
+            const homeOnlyIds = ['jsonManagerSection', 'balanceCard', 'fixedExpensesSection', 'classificationsSection', 'homeNewTxFab'];
             const pocketOnlyIds = ['pocketsSelectorSection', 'pocketsControlSection', 'pocketDashboardSection', 'pocketFormSection'];
 
             if (activeViewMode === 'POCKETS') {
                 if (prevMode === 'HOME') {
                     savedHomeMonthFilter = monthFilter.value;
                 }
-                if (editingId) window.cancelEditMode();
+                window.closeFormModal();
 
                 if (pocketId && getPocketById(pocketId)) {
                     activePocketId = pocketId;
