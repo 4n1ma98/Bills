@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-bolsillo-v5';
+const CACHE_NAME = 'mi-bolsillo-v6';
 const ASSETS = [
   './',
   './index.html',
