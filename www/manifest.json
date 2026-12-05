@@ -1,6 +1,6 @@
 {
-  "name": "Mi Bolsillo COP",
-  "short_name": "Mi Bolsillo",
+  "name": "Bolsillo",
+  "short_name": "Bolsillo",
   "description": "Control de Gastos y Bolsillos",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,10 +10,22 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

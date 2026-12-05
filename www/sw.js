@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-bolsillo-v2';
+const CACHE_NAME = 'mi-bolsillo-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,11 @@ const ASSETS = [
   './tailwind.js',
   './fonts/inter.css',
   './fonts/inter-latin.woff2',
-  './fonts/inter-latin-ext.woff2'
+  './fonts/inter-latin-ext.woff2',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
