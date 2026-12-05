@@ -1140,8 +1140,9 @@
 
         <!-- 6. APARTADO DE PLANTILLA DE GASTOS FIJOS -->
         <section id="fixedExpensesSection" class="mb-4 theme-card bg-slate-800/75 border border-slate-700/70 rounded-3xl overflow-hidden shadow-md">
-            <div class="px-3.5 py-3 flex items-center justify-between gap-2">
-                <button type="button" onclick="window.toggleFixedExpensesPanel()" class="flex items-center gap-2 text-left min-w-0 flex-1">
+            <button type="button" onclick="window.toggleFixedExpensesPanel()"
+                class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:opacity-95 active:opacity-90 transition">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
                     <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                         <span>📌</span>
                     </div>
@@ -1149,25 +1150,17 @@
                         <h2 class="text-xs sm:text-sm font-bold theme-text-main leading-snug">Gastos Fijos</h2>
                         <p id="fixedSummarySubtitle" class="text-[11px] theme-text-muted leading-snug">$ 0/mes</p>
                     </div>
-                </button>
-
-                <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="window.applyFixedExpensesToCurrentMonth()"
-                        class="py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap transition"
-                        title="Insertar todos los gastos fijos en el mes activo">
-                        <span>⚡ Insertar</span>
-                    </button>
-                    <button type="button" onclick="window.toggleFixedExpensesPanel()" aria-label="Abrir plantilla de gastos fijos" class="p-1 theme-text-muted">
-                        <svg id="fixedPanelChevron" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
                 </div>
-            </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <svg id="fixedPanelChevron" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 theme-text-muted transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+            </button>
 
             <div id="fixedExpensesBody" class="hidden border-t border-slate-700/60 theme-subcard bg-slate-900/80 p-3.5 space-y-3">
                 <p class="text-[11px] theme-text-muted leading-relaxed">
-                    Configura tus pagos fijos (Arriendo, Internet, Plan celular, etc.) y cárgales todos de una vez al iniciar cada mes con el botón <strong>⚡ Insertar al mes</strong>.
+                    Configura tus pagos fijos (Arriendo, Internet, Plan celular, etc.) e inserta en el mes activo el que necesites usando su botón de flecha.
                 </p>
 
                 <!-- Formulario para Agregar / Editar Gasto Fijo -->
@@ -3944,23 +3937,37 @@
             }
 
             listEl.innerHTML = fixedExpenses.map(item => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl theme-card bg-slate-800/90 border border-slate-700/70 text-xs">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-700/60 theme-text-sub">${escapeHTML(item.category || '🏠 Hogar')}</span>
-                            <strong class="theme-text-main truncate">${escapeHTML(item.description)}</strong>
+                <article class="p-3 rounded-2xl theme-card bg-slate-800/90 border border-slate-700/70 border-l-4 border-l-rose-500 shadow-sm space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <strong class="text-sm font-bold theme-text-main truncate flex-1 min-w-0">${escapeHTML(item.description)}</strong>
+                        <span class="text-sm font-extrabold text-rose-400 whitespace-nowrap shrink-0">- ${copFormatter.format(Math.abs(item.amount))}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md theme-subcard bg-slate-900 border border-slate-700/70 theme-text-sub truncate">
+                            ${escapeHTML(item.category || '🏠 Hogar')}
+                        </span>
+                        <div class="flex items-center gap-1 shrink-0 -my-1">
+                            <button type="button" data-id="${escapeHTML(item.id)}" onclick="window.insertSingleFixedExpense(this.dataset.id)" title="Insertar gasto fijo en el mes"
+                                class="p-1.5 theme-text-muted hover:text-emerald-400 active:scale-90 rounded-lg hover:bg-slate-700/30 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </button>
+                            <button type="button" data-id="${escapeHTML(item.id)}" onclick="window.editFixedExpense(this.dataset.id)" title="Editar gasto fijo"
+                                class="p-1.5 theme-text-muted hover:text-amber-400 active:scale-90 rounded-lg hover:bg-slate-700/30 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </button>
+                            <button type="button" data-id="${escapeHTML(item.id)}" onclick="window.deleteFixedExpense(this.dataset.id)" title="Eliminar gasto fijo"
+                                class="p-1.5 theme-text-muted hover:text-rose-400 active:scale-90 rounded-lg hover:bg-slate-700/30 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <span class="font-extrabold text-rose-400 mr-1">- ${copFormatter.format(Math.abs(item.amount))}</span>
-                        <button type="button" data-id="${escapeHTML(item.id)}" onclick="window.editFixedExpense(this.dataset.id)" class="p-1.5 theme-text-muted hover:text-amber-400 rounded-lg">
-                            ✏️
-                        </button>
-                        <button type="button" data-id="${escapeHTML(item.id)}" onclick="window.deleteFixedExpense(this.dataset.id)" class="p-1.5 theme-text-muted hover:text-rose-400 rounded-lg">
-                            🗑️
-                        </button>
-                    </div>
-                </div>
+                </article>
             `).join('');
         }
 
@@ -4048,6 +4055,9 @@
         };
 
         window.deleteFixedExpense = async function(id) {
+            if (editingFixedId === id) {
+                window.cancelFixedExpenseEdit();
+            }
             deletedFixedTombstoneIds.add(String(id));
             fixedExpenses = fixedExpenses.filter(f => f.id !== id);
             markDataModified(1);
@@ -4069,12 +4079,9 @@
             showToast('Gasto fijo eliminado de la plantilla');
         };
 
-        window.applyFixedExpensesToCurrentMonth = async function() {
-            if (fixedExpenses.length === 0) {
-                window.toggleFixedExpensesPanel();
-                showToast('Primero configura al menos un gasto fijo en la plantilla', true);
-                return;
-            }
+        window.insertSingleFixedExpense = async function(id) {
+            const fixed = fixedExpenses.find(f => f.id === id);
+            if (!fixed) return;
 
             const targetMonth = monthFilter.value === 'ALL' ? getCurrentYearMonth() : monthFilter.value;
             const currentYm = getCurrentYearMonth();
@@ -4082,67 +4089,25 @@
                 ? getLocalISODate()
                 : `${targetMonth}-01`;
 
-            const insertedRecords = [];
-
-            for (const fixed of fixedExpenses) {
-                const alreadyExistsInMonth = transactions.some(t =>
-                    t.date &&
-                    t.date.startsWith(targetMonth) &&
-                    (t.fixedTemplateId === fixed.id ||
-                     (t.description.toLowerCase() === fixed.description.toLowerCase() && Math.abs(t.amount) === Math.abs(fixed.amount)))
-                );
-
-                if (!alreadyExistsInMonth) {
-                    const newRecord = {
-                        id: `tx_fix_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-                        date: targetDate,
-                        description: fixed.description,
-                        category: fixed.category || '🏠 Hogar',
-                        amount: -Math.abs(Math.round(fixed.amount)),
-                        fixedTemplateId: fixed.id,
-                        createdAt: Date.now() + insertedRecords.length
-                    };
-                    deletedTombstoneIds.delete(String(newRecord.id));
-                    transactions.push(newRecord);
-                    insertedRecords.push(newRecord);
-                }
-            }
-
-            if (insertedRecords.length === 0) {
-                showToast(`Todos los gastos fijos ya estaban insertados en ${formatMonthYearLabel(targetMonth)}`, true);
-                return;
-            }
-
-            const { updatedCarryRecords, removedCarryRecords } = syncCarryoverCascade();
-            const removedCarryIds = removedCarryRecords.map(r => String(r.id));
-            removedCarryIds.forEach(id => deletedTombstoneIds.add(id));
-
-            markDataModified(insertedRecords.length);
-            await upsertInIDB(IDB_STORE, [...insertedRecords, ...updatedCarryRecords], LS_BACKUP_KEY, transactions);
-            if (removedCarryIds.length > 0) {
-                await deleteFromIDB(IDB_STORE, removedCarryIds, LS_BACKUP_KEY, transactions);
-            }
-
-            if (dbCloud && currentUser) {
-                pendingCloudOps++;
-                try {
-                    await Promise.all([
-                        ...insertedRecords.map(r => saveRecordToCloud(r)),
-                        ...updatedCarryRecords.map(cr => saveRecordToCloud(cr)),
-                        ...removedCarryIds.map(id => deleteRecordFromCloud(id))
-                    ]);
-                    updateSyncBadge('CLOUD', 'Sincronizado en nube y celular');
-                } catch (e) {
-                    updateSyncBadge('LOCAL', 'Guardado en dispositivo');
-                } finally {
-                    pendingCloudOps = Math.max(0, pendingCloudOps - 1);
-                }
-            }
+            const newRecord = {
+                id: `tx_fix_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+                date: targetDate,
+                description: fixed.description,
+                category: fixed.category || '🏠 Hogar',
+                amount: -Math.abs(roundCOP(fixed.amount)),
+                pocketId: null,
+                pocketScope: null,
+                pocketName: null,
+                isYield: false,
+                carryoverFrom: null,
+                fixedTemplateId: fixed.id,
+                createdAt: Date.now()
+            };
 
             ensureMonthOptionExists(targetMonth);
             monthFilter.value = targetMonth;
-            renderApp();
-            showToast(`⚡ ${insertedRecords.length} gasto(s) fijo(s) insertados en ${formatMonthYearLabel(targetMonth)}`);
+            await persistUpsertRecord(newRecord, true);
+            showToast(`⚡ "${fixed.description}" insertado en ${formatMonthYearLabel(targetMonth)}`);
         };
 
         // ============================================================================
