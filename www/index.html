@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Mi Bolsillo COP - Control de Gastos y Bolsillos</title>
+    <title>Bolsillo</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <!-- Tailwind CSS CDN -->
     <script src="./tailwind.js"></script>
     <!-- Google Fonts: Inter -->
@@ -506,10 +507,8 @@
                     </svg>
                 </button>
 
-                <div class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30 shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
+                <div class="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center shadow-lg shrink-0 overflow-hidden">
+                    <img src="./icons/icon-192.png" alt="Bolsillo" class="w-full h-full object-contain p-1">
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
@@ -3179,18 +3178,59 @@
             if (input) input.value = emoji;
         };
 
-        window.toggleClassificationsPanel = function() {
-            const body = document.getElementById('classificationsManagerBody');
-            const chevron = document.getElementById('categoriesPanelChevron');
-            const isHidden = body.classList.contains('hidden');
-            if (isHidden) {
+        // Control centralizado de acordeones: máximo uno abierto por vez (o ninguno)
+        const ACCORDION_PANELS = {
+            JSON: { bodyId: 'jsonManagerBody', chevronId: 'jsonPanelChevron' },
+            FIXED: { bodyId: 'fixedExpensesBody', chevronId: 'fixedPanelChevron' },
+            CLASSIFICATIONS: { bodyId: 'classificationsManagerBody', chevronId: 'categoriesPanelChevron' },
+            HOME_FORM: { bodyId: 'formPanelBody', chevronId: 'formPanelChevron', subtitleId: 'formSubtitle' },
+            CATEGORY_SUMMARY: { bodyId: 'categorySummaryBody', chevronId: 'categorySummaryChevron' },
+            POCKET_ADMIN: { bodyId: 'pocketAdminBody', chevronId: 'pocketAdminChevron' },
+            POCKET_FORM: { bodyId: 'pocketFormBody', chevronId: 'pocketFormChevron', subtitleId: 'pocketFormSubtitle' }
+        };
+
+        function setAccordionState(panelKey, shouldOpen) {
+            const cfg = ACCORDION_PANELS[panelKey];
+            if (!cfg) return;
+            const body = document.getElementById(cfg.bodyId);
+            const chevron = document.getElementById(cfg.chevronId);
+            const subtitle = cfg.subtitleId ? document.getElementById(cfg.subtitleId) : null;
+            if (!body) return;
+
+            if (shouldOpen) {
                 body.classList.remove('hidden');
                 if (chevron) chevron.classList.add('rotate-180');
-                renderClassificationsManager();
+                if (subtitle) subtitle.classList.add('hidden');
             } else {
                 body.classList.add('hidden');
                 if (chevron) chevron.classList.remove('rotate-180');
+                if (subtitle) subtitle.classList.remove('hidden');
             }
+        }
+
+        function toggleExclusiveAccordion(panelKey, forceOpen = null, onOpenCallback = null) {
+            const cfg = ACCORDION_PANELS[panelKey];
+            if (!cfg) return;
+            const body = document.getElementById(cfg.bodyId);
+            if (!body) return;
+
+            const shouldOpen = typeof forceOpen === 'boolean'
+                ? forceOpen
+                : body.classList.contains('hidden');
+
+            if (shouldOpen) {
+                Object.keys(ACCORDION_PANELS).forEach(key => {
+                    if (key !== panelKey) setAccordionState(key, false);
+                });
+                setAccordionState(panelKey, true);
+                if (typeof onOpenCallback === 'function') onOpenCallback();
+            } else {
+                setAccordionState(panelKey, false);
+            }
+        }
+
+        window.toggleClassificationsPanel = function(forceOpen = null) {
+            toggleExclusiveAccordion('CLASSIFICATIONS', forceOpen, renderClassificationsManager);
         };
 
         window.setClassificationFormType = function(type) {
@@ -3872,17 +3912,8 @@
             e.target.value = digits ? parseInt(digits, 10).toLocaleString('es-CO') : '';
         });
 
-        window.toggleFixedExpensesPanel = function() {
-            const body = document.getElementById('fixedExpensesBody');
-            const chevron = document.getElementById('fixedPanelChevron');
-            const isHidden = body.classList.contains('hidden');
-            if (isHidden) {
-                body.classList.remove('hidden');
-                chevron.classList.add('rotate-180');
-            } else {
-                body.classList.add('hidden');
-                chevron.classList.remove('rotate-180');
-            }
+        window.toggleFixedExpensesPanel = function(forceOpen = null) {
+            toggleExclusiveAccordion('FIXED', forceOpen);
         };
 
         function renderFixedExpensesList() {
@@ -4189,25 +4220,12 @@
             };
         }
 
-        window.toggleJsonManager = function() {
-            const body = document.getElementById('jsonManagerBody');
-            const chevron = document.getElementById('jsonPanelChevron');
-            const isHidden = body.classList.contains('hidden');
-            if (isHidden) {
-                body.classList.remove('hidden');
-                chevron.classList.add('rotate-180');
-                window.refreshExportPreview();
-            } else {
-                body.classList.add('hidden');
-                chevron.classList.remove('rotate-180');
-            }
+        window.toggleJsonManager = function(forceOpen = null) {
+            toggleExclusiveAccordion('JSON', forceOpen, window.refreshExportPreview);
         };
 
         window.openJsonTab = function(tabName) {
-            const body = document.getElementById('jsonManagerBody');
-            const chevron = document.getElementById('jsonPanelChevron');
-            body.classList.remove('hidden');
-            chevron.classList.add('rotate-180');
+            toggleExclusiveAccordion('JSON', true);
             window.switchJsonTab(tabName);
         };
 
@@ -4977,24 +4995,7 @@
         });
 
         window.toggleFormPanel = function(forceOpen = null) {
-            const body = document.getElementById('formPanelBody');
-            const chevron = document.getElementById('formPanelChevron');
-            const subtitle = document.getElementById('formSubtitle');
-            if (!body) return;
-
-            const shouldOpen = typeof forceOpen === 'boolean'
-                ? forceOpen
-                : body.classList.contains('hidden');
-
-            if (shouldOpen) {
-                body.classList.remove('hidden');
-                if (chevron) chevron.classList.add('rotate-180');
-                if (subtitle) subtitle.classList.add('hidden');
-            } else {
-                body.classList.add('hidden');
-                if (chevron) chevron.classList.remove('rotate-180');
-                if (subtitle) subtitle.classList.remove('hidden');
-            }
+            toggleExclusiveAccordion('HOME_FORM', forceOpen);
         };
 
         window.startEditTransaction = function(id) {
@@ -5246,21 +5247,7 @@
         };
 
         window.toggleCategorySummaryPanel = function(forceOpen = null) {
-            const body = document.getElementById('categorySummaryBody');
-            const chevron = document.getElementById('categorySummaryChevron');
-            if (!body) return;
-
-            const shouldOpen = typeof forceOpen === 'boolean'
-                ? forceOpen
-                : body.classList.contains('hidden');
-
-            if (shouldOpen) {
-                body.classList.remove('hidden');
-                if (chevron) chevron.classList.add('rotate-180');
-            } else {
-                body.classList.add('hidden');
-                if (chevron) chevron.classList.remove('rotate-180');
-            }
+            toggleExclusiveAccordion('CATEGORY_SUMMARY', forceOpen);
         };
 
         // ============================================================================
@@ -6327,18 +6314,7 @@
         };
 
         window.togglePocketAdminPanel = function(forceOpen = null) {
-            const body = document.getElementById('pocketAdminBody');
-            const chevron = document.getElementById('pocketAdminChevron');
-            if (!body) return;
-            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
-            if (shouldOpen) {
-                body.classList.remove('hidden');
-                if (chevron) chevron.classList.add('rotate-180');
-                renderPocketsManager();
-            } else {
-                body.classList.add('hidden');
-                if (chevron) chevron.classList.remove('rotate-180');
-            }
+            toggleExclusiveAccordion('POCKET_ADMIN', forceOpen, renderPocketsManager);
         };
 
         const pocketGoalInputEl = document.getElementById('pocketGoalInput');
@@ -6855,20 +6831,7 @@
         };
 
         window.togglePocketFormPanel = function(forceOpen = null) {
-            const body = document.getElementById('pocketFormBody');
-            const chevron = document.getElementById('pocketFormChevron');
-            const subtitle = document.getElementById('pocketFormSubtitle');
-            if (!body) return;
-            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
-            if (shouldOpen) {
-                body.classList.remove('hidden');
-                chevron?.classList.add('rotate-180');
-                if (subtitle) subtitle.classList.add('hidden');
-            } else {
-                body.classList.add('hidden');
-                chevron?.classList.remove('rotate-180');
-                if (subtitle) subtitle.classList.remove('hidden');
-            }
+            toggleExclusiveAccordion('POCKET_FORM', forceOpen);
         };
 
         window.startEditPocketTransaction = function(id) {

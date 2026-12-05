@@ -1,6 +1,6 @@
 {
   "appId": "com.mibolsillo.cop",
-  "appName": "Mi Bolsillo COP",
+  "appName": "Bolsillo",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
