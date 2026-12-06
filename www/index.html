@@ -4232,7 +4232,79 @@
             previewEl.value = JSON.stringify(payload, null, 2);
         };
 
-        window.exportBackupJSON = function(format = 'json') {
+        async function saveFileToAndroidDownload(fileName, content, mimeType) {
+            const isNative = window.Capacitor &&
+                typeof window.Capacitor.isNativePlatform === 'function' &&
+                window.Capacitor.isNativePlatform();
+
+            if (isNative) {
+                const plugins = window.Capacitor.Plugins || {};
+                if (!plugins.Filesystem) {
+                    throw new Error('Plugin Filesystem no disponible en el APK');
+                }
+
+                try {
+                    const perm = await plugins.Filesystem.checkPermissions();
+                    if (perm.publicStorage !== 'granted') {
+                        await plugins.Filesystem.requestPermissions();
+                    }
+                } catch (permErr) {}
+
+                try {
+                    await plugins.Filesystem.writeFile({
+                        path: `Download/${fileName}`,
+                        data: content,
+                        directory: 'EXTERNAL_STORAGE',
+                        encoding: 'utf8',
+                        recursive: true
+                    });
+                    return { mode: 'DOWNLOAD', path: `Download/${fileName}` };
+                } catch (firstErr) {
+                    const now = new Date();
+                    const timeSuffix = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
+                    const uniqueName = fileName.replace(/(\.[^.]+)$/, `_${timeSuffix}$1`);
+
+                    try {
+                        await plugins.Filesystem.writeFile({
+                            path: `Download/${uniqueName}`,
+                            data: content,
+                            directory: 'EXTERNAL_STORAGE',
+                            encoding: 'utf8',
+                            recursive: true
+                        });
+                        return { mode: 'DOWNLOAD', path: `Download/${uniqueName}` };
+                    } catch (secondErr) {
+                        if (plugins.Share) {
+                            const saved = await plugins.Filesystem.writeFile({
+                                path: fileName,
+                                data: content,
+                                directory: 'CACHE',
+                                encoding: 'utf8'
+                            });
+                            await plugins.Share.share({
+                                title: fileName,
+                                files: [saved.uri]
+                            });
+                            return { mode: 'SHARE', path: fileName };
+                        }
+                        throw secondErr;
+                    }
+                }
+            }
+
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            return { mode: 'WEB', path: fileName };
+        }
+
+        window.exportBackupJSON = async function(format = 'json') {
             if (transactions.length === 0 && fixedExpenses.length === 0 && pockets.length === 0) {
                 showToast('No hay datos para exportar en JSON', true);
                 return;
@@ -4246,19 +4318,24 @@
             const previewEl = document.getElementById('jsonExportPreview');
             if (previewEl) previewEl.value = jsonString;
 
-            const blob = new Blob([jsonString], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
             const today = getLocalISODate();
-            a.href = url;
-            a.download = `gastos_cop_${today}.${ext}`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            const fileName = `gastos_cop_${today}.${ext}`;
 
-            markBackupCompleted();
-            showToast(`✅ Archivo .${ext.toUpperCase()} descargado y respaldado`);
+            try {
+                const res = await saveFileToAndroidDownload(fileName, jsonString, mimeType);
+                markBackupCompleted();
+                if (res.mode === 'DOWNLOAD') {
+                    showToast(`✅ Guardado en ${res.path}`);
+                } else {
+                    showToast(`✅ Archivo .${ext.toUpperCase()} descargado y respaldado`);
+                }
+            } catch (err) {
+                if (err && (err.name === 'AbortError' || String(err.message || '').toLowerCase().includes('cancel'))) {
+                    return;
+                }
+                console.error('Error al exportar respaldo:', err);
+                showToast(`❌ Error al guardar el respaldo: ${err?.message || err}`, true);
+            }
         };
 
         // Función auxiliar para copiar texto compatible con content:// y file:// en Android
